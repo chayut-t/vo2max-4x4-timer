@@ -89,6 +89,12 @@
   - FIXED: Wrapped return in `useMemo` with proper dependencies
   - Prevents unnecessary effect re-runs
 
+- [x] **BUG-005**: Progress bar animates backward at phase transitions
+  - Location: `Timer.tsx:284-289`
+  - `transition-all duration-100` caused the bar to visually shrink from ~100% to 0% over 100ms at phase boundaries, and blended colors between phases during the transition
+  - FIXED: Removed CSS transition from progress bar; requestAnimationFrame updates at 60fps provide smooth movement without needing CSS transitions
+  - Also added clamping of `phaseProgress` and `totalProgress` to [0, 1] range in `useTimer.ts` for safety
+
 ---
 
 ## 🚀 Deploy

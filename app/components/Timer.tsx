@@ -283,8 +283,8 @@ export default function Timer({ routine, onStatusChange }: TimerProps) {
       {/* Progress Bar */}
       <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
         <div
-          className={`h-full transition-all duration-100 ${phaseColorClass.split(' ')[0]}`}
-          style={{ width: `${timer.phaseProgress * 100}%` }}
+          className={`h-full ${phaseColorClass.split(' ')[0]}`}
+          style={{ width: `${Math.min(100, timer.phaseProgress * 100)}%` }}
         />
       </div>
 

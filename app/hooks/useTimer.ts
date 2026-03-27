@@ -138,8 +138,8 @@ export function useTimer(routine: Routine = DEFAULT_ROUTINE): UseTimerReturn {
       currentPhase: phaseInfo.phase,
       phaseRemainingMs: phaseInfo.phaseRemainingMs,
       totalRemainingMs: Math.max(0, routine.totalDurationMs - elapsedMs),
-      phaseProgress: phaseInfo.phaseProgress,
-      totalProgress: elapsedMs / routine.totalDurationMs,
+      phaseProgress: Math.min(1, Math.max(0, phaseInfo.phaseProgress)),
+      totalProgress: Math.min(1, Math.max(0, elapsedMs / routine.totalDurationMs)),
     };
   }, [state.status, now, routine, calculateElapsed]);
 
