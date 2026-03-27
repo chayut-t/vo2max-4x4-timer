@@ -3,12 +3,13 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useTimer } from '../hooks/useTimer';
 import {
+  type Routine,
   formatTime,
   PHASE_COLOR_CLASSES,
   PHASE_TEXT_COLORS,
-  DEFAULT_ROUTINE,
   type PhaseType,
 } from '../lib/routine';
+import type { TimerStatus } from '../hooks/useTimer';
 
 // ============================================
 // Feedback Hook (simplified for MVP)
@@ -139,12 +140,22 @@ function useFeedback() {
 // Timer Component
 // ============================================
 
-export default function Timer() {
-  const [timer, actions] = useTimer(DEFAULT_ROUTINE);
+interface TimerProps {
+  routine: Routine;
+  onStatusChange?: (status: TimerStatus) => void;
+}
+
+export default function Timer({ routine, onStatusChange }: TimerProps) {
+  const [timer, actions] = useTimer(routine);
   const feedback = useFeedback();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const prevPhaseIndexRef = useRef(timer.currentPhaseIndex);
   const prevStatusRef = useRef(timer.status);
+
+  // Notify parent of status changes
+  useEffect(() => {
+    onStatusChange?.(timer.status);
+  }, [timer.status, onStatusChange]);
 
   // Trigger feedback on workout START (idle → running)
   useEffect(() => {
@@ -255,7 +266,7 @@ export default function Timer() {
           {timer.currentPhase.name}
         </div>
         <div className="text-zinc-400 text-sm">
-          Phase {timer.currentPhaseIndex + 1} of {DEFAULT_ROUTINE.phases.length}
+          Phase {timer.currentPhaseIndex + 1} of {routine.phases.length}
         </div>
       </div>
 

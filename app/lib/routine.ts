@@ -35,26 +35,57 @@ const SECONDS = 1000;
 const MINUTES = 60 * SECONDS;
 
 // ============================================
+// Workout Configuration
+// ============================================
+
+/** Configurable workout parameters */
+export interface WorkoutConfig {
+  warmupMin: number;
+  hardMin: number;
+  easyMin: number;
+  cooldownMin: number;
+  reps: number;
+}
+
+/** Default configuration matching the standard 4x4 VO₂max protocol */
+export const DEFAULT_CONFIG: WorkoutConfig = {
+  warmupMin: 10,
+  hardMin: 4,
+  easyMin: 3,
+  cooldownMin: 5,
+  reps: 4,
+};
+
+/**
+ * Build a Routine from a WorkoutConfig
+ */
+export function buildRoutine(config: WorkoutConfig): Routine {
+  const phases: Phase[] = [];
+  let id = 0;
+
+  // Warmup
+  phases.push({ id: id++, name: 'Warmup', type: 'warmup', durationMs: config.warmupMin * MINUTES });
+
+  // Hard/Easy intervals
+  for (let i = 1; i <= config.reps; i++) {
+    phases.push({ id: id++, name: `Hard #${i}`, type: 'hard', durationMs: config.hardMin * MINUTES });
+    phases.push({ id: id++, name: `Easy #${i}`, type: 'easy', durationMs: config.easyMin * MINUTES });
+  }
+
+  // Cooldown
+  phases.push({ id: id++, name: 'Cooldown', type: 'cooldown', durationMs: config.cooldownMin * MINUTES });
+
+  const totalDurationMs = phases.reduce((sum, p) => sum + p.durationMs, 0);
+
+  return { name: 'VO₂max 4x4', phases, totalDurationMs };
+}
+
+// ============================================
 // Default Routine
 // ============================================
 
 /** Default 4x4 VO₂max routine */
-export const DEFAULT_ROUTINE: Routine = {
-  name: 'VO₂max 4x4',
-  phases: [
-    { id: 0, name: 'Warmup',   type: 'warmup',   durationMs: 10 * MINUTES },
-    { id: 1, name: 'Hard #1',  type: 'hard',     durationMs: 4 * MINUTES },
-    { id: 2, name: 'Easy #1',  type: 'easy',     durationMs: 3 * MINUTES },
-    { id: 3, name: 'Hard #2',  type: 'hard',     durationMs: 4 * MINUTES },
-    { id: 4, name: 'Easy #2',  type: 'easy',     durationMs: 3 * MINUTES },
-    { id: 5, name: 'Hard #3',  type: 'hard',     durationMs: 4 * MINUTES },
-    { id: 6, name: 'Easy #3',  type: 'easy',     durationMs: 3 * MINUTES },
-    { id: 7, name: 'Hard #4',  type: 'hard',     durationMs: 4 * MINUTES },
-    { id: 8, name: 'Easy #4',  type: 'easy',     durationMs: 3 * MINUTES },
-    { id: 9, name: 'Cooldown', type: 'cooldown', durationMs: 5 * MINUTES },
-  ],
-  totalDurationMs: 43 * MINUTES,
-};
+export const DEFAULT_ROUTINE: Routine = buildRoutine(DEFAULT_CONFIG);
 
 // ============================================
 // Phase Colors
